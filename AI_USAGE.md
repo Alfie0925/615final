@@ -28,4 +28,4 @@ The [Node suite](tests/) uses exhaustive path enumeration on short sequences, in
 
 A useful way to direct an agent is to give it a small experiment with an answer that can be checked by another method. For a visualization, also specify exactly what should change and what should stay fixed. Here the most useful requirement was that one changed toss should visibly alter the posterior even when the best path stays the same. It connected algorithm tests to something a learner can actually see.
 
-Codex also prepared the accompanying presentation using genuine browser captures, an English script and a generic synthesized voice. The software views were captured from the running app. The separate explanatory frames contain text and verified results.
+Codex prepared the slides and drafted an English script with step-by-step cues for the demo. I recorded my screen and narrated the final video in my own voice as I switched between the slides and the live HMM Explorer app.
