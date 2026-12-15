@@ -119,6 +119,29 @@ export function Inspector({
               : "Step back to trace the rest of the path."}
           </p>
         </>
+      ) : r.logDisplay && !viterbi ? (
+        <>
+          <h2>
+            {mode} · {s}
+            {t + 1}
+          </h2>
+          <p>
+            Some weights exceed the range of ordinary arithmetic. Keep the
+            messages in log space until normalization.
+          </p>
+          {lines(
+            "ln α = " +
+              f(r.logAlpha[t][j]) +
+              "\nln β = " +
+              f(r.logBeta[t][j]) +
+              "\nln c = " +
+              f(r.logScales[t]),
+          )}
+          <p>
+            Adding the two log weights and normalizing over both coins gives a
+            posterior of {pct(r.gamma[t][j])} for {s}.
+          </p>
+        </>
       ) : (
         <>
           <h2>

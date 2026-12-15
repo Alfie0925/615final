@@ -18,9 +18,13 @@ export function Trellis({
     back = mode === "Backward";
   const table =
     mode === "Forward"
-      ? r.alpha
+      ? r.logDisplay
+        ? r.logAlpha
+        : r.alpha
       : back
-        ? r.beta
+        ? r.logDisplay
+          ? r.logBeta
+          : r.beta
         : mode === "Posterior"
           ? r.gamma
           : r.scores;

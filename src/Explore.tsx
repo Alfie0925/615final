@@ -119,6 +119,13 @@ export function Explore() {
                 ))}
               </div>
               <p className="hint">{help[mode]}</p>
+              {r.logDisplay && (
+                <p className="notice">
+                  Extreme probabilities detected. Forward, backward and scale
+                  values are shown as natural logs. Posterior bars remain
+                  probabilities.
+                </p>
+              )}
               <Trellis
                 {...focus}
                 truth={showTruth ? truth : undefined}
@@ -199,11 +206,9 @@ export function Explore() {
                       "Path",
                       "δ F",
                       "δ B",
-                      "α F",
-                      "α B",
-                      "Scale",
-                      "β F",
-                      "β B",
+                      ...(r.logDisplay
+                        ? ["ln α F", "ln α B", "ln scale", "ln β F", "ln β B"]
+                        : ["α F", "α B", "Scale", "β F", "β B"]),
                       "γ F",
                       "γ B",
                     ].map((s) => (
@@ -228,9 +233,9 @@ export function Explore() {
                       <td>{letters[r.path[k]]}</td>
                       {[
                         ...r.scores[k],
-                        ...r.alpha[k],
-                        r.scales[k],
-                        ...r.beta[k],
+                        ...(r.logDisplay ? r.logAlpha : r.alpha)[k],
+                        (r.logDisplay ? r.logScales : r.scales)[k],
+                        ...(r.logDisplay ? r.logBeta : r.beta)[k],
                         ...r.gamma[k],
                       ].map((x, i) => (
                         <td key={i}>{fmt(x, 6)}</td>

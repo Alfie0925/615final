@@ -11,9 +11,13 @@ test("one flipped observation changes the marginal answer but leaves the best pa
   assert.ok(a.gamma[3][1] > 0.63 && b.gamma[3][1] < 0.17);
 });
 test("a subnormal probability can recover without losing the only feasible path", () => {
-  const m = coinModel(1e-300, 0, 0, 0);
+  const m = coinModel(1e-315, 0, 0, 0);
   const r = infer("T".repeat(49) + "H", m);
   assert.ok(r.possible && Number.isFinite(r.logLikelihood));
+  assert.equal(r.logDisplay, true);
+  assert.ok(
+    Math.abs(r.logLikelihood - (Math.log(1e-315) + 50 * Math.log(0.5))) < 1e-10,
+  );
   assert.ok(r.gamma.every((row) => row[0] === 1));
 });
 test("direct probabilities underflow while scaled likelihood stays finite", () => {

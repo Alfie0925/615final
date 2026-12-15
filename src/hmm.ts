@@ -121,8 +121,18 @@ export function solve(o: string, m: Model) {
     }
   }
 
+  const logDisplay =
+    possible &&
+    (logScales.some((x) => x < -700) ||
+      forward.some((row) => row.some((x) => isFinite(x) && x < -700)) ||
+      backward.some((row) =>
+        row.some((x) => isFinite(x) && Math.abs(x) > 700),
+      ));
   return {
     o,
+    logDisplay,
+    logAlpha: forward,
+    logBeta: backward,
     scores,
     pointers,
     candidates,
