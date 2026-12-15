@@ -1,2 +1,2 @@
-import { defineConfig } from 'vite';
-export default defineConfig({base:'/615final/'});
+import { defineConfig } from "vite";
+export default defineConfig({ base: "/615final/" });
