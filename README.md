@@ -1,29 +1,54 @@
 # HMM Explorer
 
-An educational React + TypeScript application for exploring two-state hidden Markov models. BIOSTAT 615 project by Shuchen Wu (wusc).
+**[Open the live app](https://alfie0925.github.io/615final/)** · [Teaching guide and verification](GUIDE.md) · [How we used Codex](AI_USAGE.md) · [Automated checks](tests/) · [Original project specification](SPEC.md)
 
-## Checkpoint, November 23, 2026
-Implemented: validated two-state model, H/T parsing, seeded simulation, log-space Viterbi, scaled forward-backward, calculation tables and position navigation, and posterior meters. The initial UI builds successfully but has not yet undergone a browser interaction/accessibility walkthrough. This is a work in progress, not a completed teaching application.
+Shuchen Wu · University of Michigan · BIOSTAT 615
 
-Not yet implemented: animated trellis/edges, explicit backtracking playback, fully substituted numerical formulas, autoplay, long-sequence underflow experiment, and public hosting. Baum-Welch / EM is optional after the core is complete.
+A dealer secretly switches between two coins. You see a head, six tails, then a head. Which coin was used on toss four? A student who knows basic probability can try two ways to answer that question and see why they disagree.
 
-## Run locally
-Requires Node.js 22.6+ and pnpm (tested with Node's TypeScript stripping).
+## Try it in two minutes
+
+1. Open **Six tails**. The blue line stays on the fair coin for all eight tosses. The orange segment under toss 4 says **63.5%** for the biased coin. One answer describes the most probable complete history. The other pools every history that used B at that toss.
+2. Predict what a head would change. Click **Flip T to H**. The fourth posterior falls to **16.2%**. All eight labels on the best path stay the same. Use **Undo flip** to repeat the experiment.
+3. Choose **Three tosses** and select **Viterbi**. Click the B node at toss 2. Compare the winning edge with the two contributions in **Forward**. In **Backward**, step left once, then choose **Posterior**. The final head revises the estimate for the preceding toss.
+4. Choose **A late switch**, then **Traceback** and **Play**. Starting at the last node reconstructs B B B B F. Open the calculation table below the diagram for the raw scores and probabilities.
+5. In **Model & data**, enter 1–50 tosses or simulate a reproducible example. **Show true coins** is available for simulations. A manual change removes the simulation labels. The two labs use their own fixed examples.
+
+The interface runs in the browser. No sign-in, API key or dataset is needed. Use the quick guide for definitions. On small screens, scroll the trellis horizontally or use the playback controls.
+
+## Methods
+
+The two-state hidden Markov model has Bernoulli emissions. F is fair. B has an adjustable probability of heads. Viterbi maximizes the joint log score and saves predecessors. Scaled forward–backward sums over paths, keeps the scaled messages in log space and returns the likelihood and smoothed probabilities. The diagram and inspector read the same inference result.
+
+**Baum–Welch** estimates two switch probabilities and the B head probability from one simulated sequence. It compares two initializations over 60 updates at three sample sizes. **Underflow** compares a direct forward calculation with accumulated log scales for up to 5,000 heads. See the [worked examples and equations](GUIDE.md) for assumptions and limits.
+
+## Run from a fresh clone
+
+Use Node.js 24, pnpm 11 and Git. The reference check also needs Python 3.10 or newer and uses only the standard library. On systems where the Python executable is named `python3`, substitute it for `python`.
 
 ```sh
-pnpm install
-pnpm dev
+git clone https://github.com/Alfie0925/615final.git
+cd 615final
+pnpm install --frozen-lockfile
 pnpm test
+python tests/reference.py
 pnpm build
+pnpm dev
 ```
 
-Vite uses `/615final/` as its base path. Open the local URL including that path. `dist/` is the static output; no backend or API keys are needed. GitHub Pages is planned but has not been enabled.
+Open [the local app](http://127.0.0.1:5173/615final/) or use the port Vite prints, keeping the `/615final/` path. Stop the server with Ctrl+C. To serve the production build locally, use `pnpm exec vite preview --host 127.0.0.1` and open the printed URL.
 
-If pnpm reports an ignored esbuild install script, inspect and approve that dependency using `pnpm approve-builds` if your platform needs its installation script. The production build succeeded in the checkpoint environment without running it.
+The [Pages branch](https://github.com/Alfie0925/615final/tree/gh-pages) serves the contents of `dist/` at its root, with a `.nojekyll` file. To release a change, run the checks, build and copy the contents of `dist/` to a separate checkout of that branch. Commit and push the release there. Pushing source to `main` alone does not refresh the live site.
 
-## Verification
-`tests/hmm.test.mjs` independently enumerates all hidden paths for every observation sequence of lengths 1-7 under two models and checks likelihoods, maximum joint scores, and posterior probabilities. Other tests cover impossible sequences, deterministic boundary values, ties, input validation and reproducible simulation. Five test groups pass. `tsc --noEmit` and `vite build` pass. Browser behavior and accessibility remain to be verified.
+## How to check the answers
 
-Default TTH: P(observations)=0.138945, best path FFF, best joint probability=0.05640625. Natural logs are used; impossible data return undefined posteriors rather than a fabricated path. Ties favor F. Scaled backward values are not probabilities.
+- [Node tests](tests/hmm.test.mjs) enumerate every hidden path for every H/T string of length 1–7 with two parameter sets, giving 508 observation/model cases. They check likelihoods, best joint scores and both posterior probabilities at every position. They also exercise ties, invalid inputs, impossible observations and seeded simulation.
+- [Lab tests](tests/labs.test.mjs) cover the one-toss intervention, an extreme but possible sequence, the direct underflow point, a hand-enumerable EM update and nondecreasing likelihoods.
+- [Independent Python check](tests/reference.py) uses exact rational arithmetic for five short inputs, including the displayed examples, and a shared integer denominator for 5,000 heads. For TTH the likelihood is 0.138945 and the best joint probability is 0.05640625.
+- [Browser checks and limitations](GUIDE.md#verification-record) describe what was exercised in Chrome.
 
-See SPEC.md for the original proposal and AI_USAGE.md for the development record. No license has been selected yet; this is planned before final submission.
+## Sources and credits
+
+The coin example, default probabilities and numerical motivation come from Hyun Min Kang’s BIOSTAT 615 lectures *Dynamic Programming and Hidden Markov Models* and *Numerical Precision and Relative Errors*. The standard algorithms are described by L. R. Rabiner (1989), “A tutorial on hidden Markov models and selected applications in speech recognition,” *Proceedings of the IEEE*, 77(2), 257–286. All examples are explicit sequences or simulations. No external data or HMM library is used.
+
+The interface uses React and React DOM with TypeScript and Vite. See [third-party notices](public/THIRD_PARTY_NOTICES.txt) and the [MIT license](LICENSE). OpenAI Codex assisted with implementation, testing, documentation and release. The development record distinguishes student decisions from agent work.
