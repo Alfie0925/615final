@@ -24,19 +24,29 @@ The two-state hidden Markov model has Bernoulli emissions. F is fair. B has an a
 
 ## Run from a fresh clone
 
-Use Node.js 24, pnpm 11 and Git. The reference check also needs Python 3.10 or newer and uses only the standard library. On systems where the Python executable is named `python3`, substitute it for `python`.
+**[Open the live app](https://alfie0925.github.io/615final/)** to try the examples without installing anything.
+
+To run your own copy on your computer, use Node.js 24, pnpm 11 and Git. Run these commands in a terminal.
 
 ```sh
 git clone https://github.com/Alfie0925/615final.git
 cd 615final
 pnpm install --frozen-lockfile
-pnpm test
-python tests/reference.py
-pnpm build
 pnpm dev
 ```
 
-Open [the local app](http://127.0.0.1:5173/615final/) or use the port Vite prints, keeping the `/615final/` path. Stop the server with Ctrl+C. To serve the production build locally, use `pnpm exec vite preview --host 127.0.0.1` and open the printed URL.
+Keep the terminal open and copy the **Local** URL printed by Vite into your browser. It usually looks like `http://127.0.0.1:5173/615final/`. This address only works on the computer running the server, and Vite may choose a different port. Press Ctrl+C to stop the server.
+
+To check the code and preview the production build, run the following commands in the project directory. The Python reference check uses only the standard library and requires Python 3.10 or newer. Use `python3` if that is the command on your system.
+
+```sh
+pnpm test
+python tests/reference.py
+pnpm build
+pnpm exec vite preview --host 127.0.0.1
+```
+
+Open the URL printed by the preview command. Press Ctrl+C when you are done.
 
 The [Pages branch](https://github.com/Alfie0925/615final/tree/gh-pages) serves the contents of `dist/` at its root, with a `.nojekyll` file. To release a change, run the checks, build and copy the contents of `dist/` to a separate checkout of that branch. Commit and push the release there. Pushing source to `main` alone does not refresh the live site.
 
